@@ -1,0 +1,101 @@
+:root {
+  --ws-bg: #F8FAFC;
+  --ws-primary: #880E2D;
+  --ws-success: #0B3D2E;
+  --ws-accent: #D4AF37;
+}
+
+body {
+  background: var(--ws-bg);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+.tap {
+  min-height: 44px;
+  min-width: 44px;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+.ws-card {
+  border: 1px solid #E2E8F0;
+  border-radius: 1rem;
+  background: #FFFFFF;
+  padding: 1rem;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+.ws-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  background: rgba(15, 23, 42, 0.55);
+  animation: ws-fade 0.18s ease-out;
+}
+
+.ws-sheet {
+  margin-top: auto;
+  width: 100%;
+  max-width: 32rem;
+  margin-left: auto;
+  margin-right: auto;
+  max-height: 90vh;
+  overflow-y: auto;
+  border-radius: 1.25rem 1.25rem 0 0;
+  background: #FFFFFF;
+  padding: 1rem 1rem calc(1.25rem + env(safe-area-inset-bottom));
+  animation: ws-slide-up 0.22s ease-out;
+}
+
+.ws-modal {
+  margin: auto;
+  width: calc(100% - 2rem);
+  max-width: 26rem;
+  max-height: 90vh;
+  overflow-y: auto;
+  border-radius: 1.25rem;
+  background: #FFFFFF;
+  padding: 1.25rem;
+  animation: ws-fade 0.18s ease-out;
+}
+
+.ws-toast {
+  pointer-events: auto;
+  max-width: 24rem;
+  border-radius: 0.75rem;
+  padding: 0.7rem 1rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #FFFFFF;
+  background: var(--ws-success);
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.2);
+  animation: ws-fade 0.18s ease-out;
+}
+
+.ws-toast.is-error { background: var(--ws-primary); }
+
+.ws-offline {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  padding: 0.45rem 1rem;
+  text-align: center;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #FFFFFF;
+  background: var(--ws-primary);
+}
+
+@keyframes ws-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes ws-slide-up {
+  from { transform: translateY(18px); opacity: 0.7; }
+  to { transform: translateY(0); opacity: 1; }
+}
