@@ -1,4 +1,4 @@
-const CACHE_NAME = 'wishsplit-v21';
+const CACHE_NAME = 'wishsplit-v22';
 const APP_SHELL = [
   './',
   './index.html',

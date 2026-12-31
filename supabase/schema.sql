@@ -1,6 +1,6 @@
 -- ============================================================
 -- WishSplit — Schéma Supabase / PostgreSQL (V1)
--- Groupe unique : Le TroubaNoël 2K26 (25/01/2027)
+-- Groupe unique : Le TroubaNoël 2K26 (24/01/2027)
 -- Règle absolue : AUCUN SELECT direct sur public.gifts pour anon.
 -- ============================================================
 
@@ -297,12 +297,12 @@ $$;
 -- Groupe unique & complément Wero de Charles
 -- ============================================================
 INSERT INTO public.groups (name, invite_code, event_date, surprise_organizer_name, surprise_wero)
-VALUES ('Le TroubaNoël 2K26', 'NOEL2026', '2027-01-25', 'Charles', '0664046385')
+VALUES ('Le TroubaNoël 2K26', 'NOEL2026', '2027-01-24', 'Charles', '0664046385')
 ON CONFLICT (invite_code) DO NOTHING;
 
 UPDATE public.groups
 SET name = 'Le TroubaNoël 2K26',
-    event_date = '2027-01-25',
+    event_date = '2027-01-24',
     surprise_revolut = NULL,
     surprise_wero = '0664046385',
     surprise_phone = NULL,

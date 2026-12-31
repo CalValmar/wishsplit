@@ -12,7 +12,7 @@
   - [x] Créer la fonction atomique RPC `reserve_gift(p_gift_id uuid, p_member_id uuid)` pour éviter les réservations simultanées (race condition), interdire de réserver son propre cadeau et limiter à **une seule réservation active** par membre dans le groupe (`MEMBER_ALREADY_HAS_RESERVATION`).
   - [x] Créer les RPC `SECURITY DEFINER` `update_own_gift`, `delete_own_gift` et `set_gift_flags` pour permettre les modifications sans jamais accorder `SELECT` direct sur `gifts` à `anon`.
 - [x] **1.3 Données de production (en base live)**
-  - [x] Groupe unique renommé `Le TroubaNoël 2K26`, `event_date = '2027-01-25'`, complément Charles en **Wero uniquement** (`0664046385` ; Revolut, téléphone séparé, IBAN et QR externe à `null`).
+  - [x] Groupe unique renommé `Le TroubaNoël 2K26`, `event_date = '2027-01-24'`, complément Charles en **Wero uniquement** (`0664046385` ; Revolut, téléphone séparé, IBAN et QR externe à `null`).
   - [x] 13 membres insérés (Paul, Lila, Juliette, Pacome, Pauline, Maxence, Jenny, Tony, Charles, Mila, Léa, Alma, Zoé) et ligne `__test_wishsplit` supprimée. Aucun cadeau de démo en production : la liste part vide.
   - [x] GRANTs `UPDATE ON groups` et `DELETE ON members` pour `service_role` ajoutés à `supabase/schema.sql`.
 - [x] **1.4 Policies Storage** : bucket public `gift-images` (5 Mo, JPEG/PNG/WebP/GIF) + 2 policies `storage.objects` (`gift_images_public_read` en `SELECT`, `gift_images_anon_insert` en `INSERT` pour `anon`) en production.
@@ -60,7 +60,7 @@
   - [x] Générer et référencer les icônes `icon-192.png`, `icon-512.png` et `apple-touch-icon.png` (180x180).
   - [x] Ajouter les balises `<meta name="apple-mobile-web-app-capable" content="yes">` et `<meta name="apple-mobile-web-app-status-bar-style" content="default">` dans `index.html`.
 - [x] **4.2 Service Worker (`sw.js`)**
-  - [x] Mettre en cache l'App Shell (`./`, `./index.html`, `./css/styles.css`, `./js/...`, `./manifest.json`, icônes, CDN) avec un nom de cache versionné (`wishsplit-v21`).
+  - [x] Mettre en cache l'App Shell (`./`, `./index.html`, `./css/styles.css`, `./js/...`, `./manifest.json`, icônes, CDN) avec un nom de cache versionné (`wishsplit-v22`).
   - [x] Stratégie *Network-First with Cache Fallback* pour les ressources statiques et les images publiques `gift-images`. Les réponses `/rest/v1/` (dont `get_group_gifts`) ne sont **jamais** mises en cache : anticiper un changement de profil sur le même appareil exposerait les réservations (invariant anti-spoiler).
   - [x] Afficher la bannière « Mode hors-ligne — consultation seule » si `navigator.onLine === false` et bloquer les mutations tant que la connexion n'est pas revenue.
 
@@ -81,4 +81,4 @@
 
 ## Vérifications automatisées
 - `node --check js/app.js js/supabase.js js/ui.js` et `node tests/smoke.mjs` : OK.
-- Base live (clé anon) : `groups` = `Le TroubaNoël 2K26` / `2027-01-25`, 13 membres, `GET /rest/v1/gifts` refusé, RPC `get_group_gifts` OK, bucket `gift-images` présent.
+- Base live (clé anon) : `groups` = `Le TroubaNoël 2K26` / `2027-01-24`, 13 membres, `GET /rest/v1/gifts` refusé, RPC `get_group_gifts` OK, bucket `gift-images` présent.

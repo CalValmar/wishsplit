@@ -1,6 +1,6 @@
 # Le TroubaNoël 2K26 — WishSplit (PWA)
 
-Liste commune de souhaits pour un cercle d'amis, **vibe-codée** et hébergée gratuitement. Chacun ajoute autant de cadeaux qu'il veut (**0,01 € à 10,00 € par cadeau**), **une seule réservation active par personne**, anti-spoiler absolu, et complément vers **Charles** (Wero `0664046385`) dès qu'un cadeau réservé coûte moins de 10,00 €. Événement : **25 janvier 2027**.
+Liste commune de souhaits pour un cercle d'amis, **vibe-codée** et hébergée gratuitement. Chacun ajoute autant de cadeaux qu'il veut (**0,01 € à 10,00 € par cadeau**), **une seule réservation active par personne**, anti-spoiler absolu, et complément vers **Charles** (Wero `0664046385`) dès qu'un cadeau réservé coûte moins de 10,00 €. Événement : **24 janvier 2027**.
 
 ## Règles & écrans
 
@@ -12,7 +12,7 @@ Liste commune de souhaits pour un cercle d'amis, **vibe-codée** et hébergée g
 
 ## Technique
 
-HTML/CSS/JS statique, Tailwind CDN, **Supabase** (PostgreSQL + RLS/RPC + Storage public `gift-images` + Realtime, seule `SUPABASE_ANON_KEY` côté client), **GitHub Pages**, PWA (`manifest.json`, `sw.js` cache `wishsplit-v21`, chemins relatifs `./`).
+HTML/CSS/JS statique, Tailwind CDN, **Supabase** (PostgreSQL + RLS/RPC + Storage public `gift-images` + Realtime, seule `SUPABASE_ANON_KEY` côté client), **GitHub Pages**, PWA (`manifest.json`, `sw.js` cache `wishsplit-v22`, chemins relatifs `./`).
 
 Anti-spoiler garanti côté base : aucun `SELECT` direct sur `gifts` pour `anon`, `get_group_gifts` masque les 4 champs de réservation du bénéficiaire, et `/rest/v1/` n'est jamais mis en cache par le Service Worker.
 

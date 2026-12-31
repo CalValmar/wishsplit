@@ -115,6 +115,7 @@
     localStorage.setItem(STORAGE_MEMBER, member.id);
     $('screen-access').classList.add('hidden');
     $('screen-main').classList.remove('hidden');
+    window.scrollTo(0, 0);
     renderHeader();
     renderFilters();
     subscribe();
@@ -129,6 +130,7 @@
     localStorage.removeItem(STORAGE_MEMBER);
     $('screen-main').classList.add('hidden');
     $('screen-access').classList.remove('hidden');
+    window.scrollTo(0, 0);
     await loadMembers();
     renderAccess();
   }
