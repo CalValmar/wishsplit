@@ -16,13 +16,14 @@ Ce fichier définit le contexte technique, les invariants métier et les convent
 1. **Règle Anti-Spoiler Absolue :**
    * Un utilisateur connecté (`currentUser.id`) ne doit **jamais** voir les champs `is_reserved`, `reserved_by_id`, `is_purchased` ou `topup_paid` pour les lignes `gifts` où `beneficiary_id === currentUser.id`.
    * Cette protection doit exister **à la fois** dans les requêtes/vues/RPC Supabase (pour empêcher toute fuite dans l'onglet Network du navigateur) **et** dans le rendu UI.
-2. **Plafond Strict à 10,00 € et 1 Seule Envie par Personne :**
-   * Aucun cadeau ne peut avoir `price <= 0` ou `price > 10.00`. Valider côté formulaire HTML/JS **et** conserver la contrainte SQL `CHECK (price > 0 AND price <= 10.00)`.
-   * Chaque membre ne peut publier qu'**un seul** cadeau (modifiable ou supprimable) : bloquer l'ajout dans l'UI **et** garantir l'unicité en base via `UNIQUE (group_id, beneficiary_id)`.
+2. **Plafond Strict à 10,00 € (ajouts illimités) :**
+   * Aucun cadeau ne peut avoir `price <= 0` ou `price > 10.00`. Valider côté formulaire HTML/JS **et** conserver la contrainte SQL `CHECK (price > 0 AND price <= 10.00)`. Chacun peut ajouter autant de cadeaux qu'il veut.
 3. **Complément Surprise Charles :**
-   * Tout cadeau réservé dont `price < 10.00` génère un complément `10.00 - price` et doit immédiatement déclencher la modale de paiement vers Charles (`surprise_revolut`, `surprise_wero`, `surprise_phone`, `surprise_iban`, `surprise_qr_url`).
+   * Tout cadeau réservé dont `price < 10.00` génère un complément `10.00 - price`. Après la modale de confirmation de réservation, une modale allégée propose le montant exact, le numéro Wero de Charles (`surprise_wero`, bouton copier) et la consigne d'envoi ; « C'est envoyé » met `topup_paid = true`, « Pas encore / Fermer » le laisse à `false`.
 4. **Accès Sans Code, Mot de Passe ni PIN :**
    * Une seule liste pour le cercle d'amis (« Le TroubaNoël 2K26 ») : ni code d'invitation, ni création de membre côté client. L'identification se fait uniquement par clic sur un prénom existant + persistance dans `localStorage` (`wishsplit_member_id`).
+5. **Une Seule Réservation Active par Personne :**
+   * Dans le groupe, un membre ne peut détenir qu'une seule ligne `gifts` avec `is_reserved = true AND reserved_by_id = p_member_id`. Bloquer côté UI et dans la RPC `reserve_gift` (verrouillage de la ligne `members` + `ALREADY_HAS_ACTIVE_RESERVATION`), en invitant à libérer la réservation actuelle dans « Mes Réservations ».
 
 ---
 
@@ -35,7 +36,7 @@ Ce fichier définit le contexte technique, les invariants métier et les convent
   * Ne jamais mettre en cache les requêtes `POST`, `PATCH`, `DELETE` ou `RPC` vers Supabase, ni aucune réponse `/rest/v1/` (dépend du profil → risque anti-spoiler).
 * **UX Mobile-First :**
   * Toute cible interactive (`<button>`, `<a>`, `<input>`, filtres) doit avoir une zone tactile minimale de `44px × 44px` (`min-h-[44px]`).
-  * Privilégier les **Bottom Sheets** pour les créations/éditions et les **Toasts** pour les retours d'action (copie IBAN/téléphone, confirmation de réservation).
+  * Privilégier les **Bottom Sheets** pour les créations/éditions et les **Toasts** pour les retours d'action (copie du numéro Wero, confirmation de réservation). UI sobre, sans émojis décoratifs.
   * Respecter la palette : fond `#F8FAFC`, primaire `#880E2D`, validation `#0B3D2E`, accent `#D4AF37`.
 
 ---

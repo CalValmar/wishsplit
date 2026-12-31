@@ -27,7 +27,6 @@
     };
   </script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script>
 </head>
 <body class="bg-bg text-slate-900 antialiased">
   <div id="offline-banner" class="ws-offline hidden" role="status">Mode hors-ligne — consultation seule</div>
@@ -36,8 +35,7 @@
     <!-- Écran 0 : Accès & identification sans friction -->
     <section id="screen-access" class="flex-1 px-4 pb-10 pt-6">
       <div class="rounded-3xl bg-crimson px-5 py-7 text-white shadow-lg">
-        <div class="text-3xl" aria-hidden="true">🎁</div>
-        <p class="mt-2 text-xs font-bold uppercase tracking-[0.2em] text-amber-200">WishSplit</p>
+        <p class="text-xs font-bold uppercase tracking-[0.2em] text-amber-200">WishSplit</p>
         <h1 id="access-group-name" class="mt-1 text-3xl font-extrabold tracking-tight">Chargement…</h1>
         <p id="access-countdown" class="mt-3 inline-block rounded-full bg-white/15 px-3 py-1 text-sm font-semibold"></p>
       </div>
@@ -86,9 +84,9 @@
       <nav class="fixed bottom-0 left-1/2 z-20 flex w-full max-w-lg -translate-x-1/2 border-t border-slate-200 bg-white pb-[env(safe-area-inset-bottom)]"
         aria-label="Navigation principale">
         <button type="button" data-tab="list"
-          class="tab-nav tap min-h-[56px] flex-1 text-sm font-bold text-crimson">🎁 La Liste</button>
+          class="tab-nav tap min-h-[56px] flex-1 text-sm font-bold text-crimson">La Liste</button>
         <button type="button" data-tab="reservations"
-          class="tab-nav tap min-h-[56px] flex-1 text-sm font-bold text-slate-400">🛒 Mes Réservations</button>
+          class="tab-nav tap min-h-[56px] flex-1 text-sm font-bold text-slate-400">Mes Réservations</button>
       </nav>
     </section>
   </div>

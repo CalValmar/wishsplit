@@ -36,10 +36,14 @@ assert.equal(UI.computeTotal([
 assert.equal(UI.daysUntil('2026-12-25', Date.parse('2026-12-30T12:00:00Z')), -5);
 assert.equal(UI.daysUntil('2027-01-05', Date.parse('2026-12-30T12:00:00Z')), 6);
 
-// Une seule envie par personne
-const list = [{ beneficiary_id: 'A' }, { beneficiary_id: 'B' }];
-assert.equal(UI.hasOwnGift(list, 'A'), true);
-assert.equal(UI.hasOwnGift(list, 'C'), false);
-assert.equal(UI.hasOwnGift(list, null), false);
+// Une seule réservation active par personne, sans jamais se baser sur ses propres cadeaux
+const list = [
+  { beneficiary_id: 'B', is_spoiler_hidden: false, is_reserved: true, reserved_by_id: 'A' },
+  { beneficiary_id: 'A', is_spoiler_hidden: true, is_reserved: false, reserved_by_id: 'B' }
+];
+assert.equal(UI.hasActiveReservation(list, 'A'), true);
+assert.equal(UI.hasActiveReservation(list, 'B'), false);
+assert.equal(UI.hasActiveReservation([{ beneficiary_id: 'A', is_spoiler_hidden: true, is_reserved: true, reserved_by_id: 'B' }], 'B'), false);
+assert.equal(UI.hasActiveReservation(list, null), false);
 
 console.log('OK — smoke tests WishSplitUI');

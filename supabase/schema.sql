@@ -51,8 +51,9 @@ CREATE TABLE IF NOT EXISTS public.gifts (
   )
 );
 
--- Une seule envie par participant (atomicité garantie même en cas de double clic/concurrence)
-CREATE UNIQUE INDEX IF NOT EXISTS gifts_one_per_beneficiary ON public.gifts(group_id, beneficiary_id);
+-- Retire l'ancienne limitation « 1 envie par personne » (ajouts désormais illimités)
+ALTER TABLE public.gifts DROP CONSTRAINT IF EXISTS gifts_one_per_beneficiary;
+DROP INDEX IF EXISTS public.gifts_one_per_beneficiary;
 
 -- Index utiles
 CREATE INDEX IF NOT EXISTS idx_members_group_id ON public.members(group_id);
@@ -169,6 +170,9 @@ AS $$
 DECLARE
   v_gift public.gifts%ROWTYPE;
 BEGIN
+  -- Sérialise les réservations d'un même membre, même sur deux cadeaux différents.
+  PERFORM 1 FROM public.members WHERE id = p_member_id FOR UPDATE;
+
   SELECT * INTO v_gift
   FROM public.gifts
   WHERE public.gifts.id = p_gift_id
@@ -184,6 +188,15 @@ BEGIN
 
   IF v_gift.is_reserved THEN
     RAISE EXCEPTION 'ALREADY_RESERVED';
+  END IF;
+
+  IF EXISTS (
+    SELECT 1 FROM public.gifts
+    WHERE group_id = v_gift.group_id
+      AND reserved_by_id = p_member_id
+      AND is_reserved = true
+  ) THEN
+    RAISE EXCEPTION 'ALREADY_HAS_ACTIVE_RESERVATION';
   END IF;
 
   UPDATE public.gifts

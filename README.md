@@ -1,22 +1,22 @@
 # 🎁 Le TroubaNoël 2K26 — WishSplit (PWA)
 
-**WishSplit** est une **Progressive Web App (PWA)** mobile-first pour un cercle d'amis : une **liste commune unique** où chacun ajoute **une seule envie** (plafonnée à **10,00 €**), avec réservation exclusive anti-spoiler et complément automatique vers **Charles** dès que le cadeau coûte moins de 10,00 €. Événement : **25 janvier 2027**.
+**WishSplit** est une **Progressive Web App (PWA)** mobile-first pour un cercle d'amis : une **liste commune unique** où chacun ajoute autant de cadeaux qu'il veut (plafonnés à **10,00 €**), avec **une seule réservation active par personne**, protection anti-spoiler et complément vers **Charles** dès qu'un cadeau coûte moins de 10,00 €. Événement : **25 janvier 2027**.
 
 ---
 
 ## ✨ Concept & Règles Métier
 
 * **Accès sans friction (sans code, mot de passe ni PIN) :**Une seule liste pour le groupe, sélection du prénom parmi les 13 membres existants mémorisée en `localStorage`, et confirmation légère lors d'un changement de profil pour éviter les clics accidentels.
-* **Liste commune unique, 1 envie par personne & plafond strict :** Chaque membre publie **un seul** cadeau (modifiable ou supprimable) dans un flux commun, avec `0 < price <= 10.00` ; l'unicité est garantie par `UNIQUE (group_id, beneficiary_id)`.
+* **Liste commune unique & plafond strict :** Chaque membre publie autant de cadeaux qu'il souhaite dans un flux commun, avec `0 < price <= 10.00`.
 * **Anti-spoiler garanti côté base :** Un bénéficiaire ne voit jamais si ses propres cadeaux sont réservés, par qui, ni si le complément a été payé (protection assurée côté SQL/RLS/RPC et dans l'UI ; les réponses `/rest/v1/` ne sont pas mises en cache par le Service Worker).
-* **Réservation exclusive & Pop-up Charles :** Réservation bloquée aux doublons ; si `price < 10.00 €`, calcul automatique de `10,00 € - price` et ouverture de la modale de paiement vers Charles (`0664046385` via Wero + QR code généré).
+* **Une seule réservation active & Pop-up Charles :** Réservation bloquée aux doublons et à toute seconde réservation active du même membre (libérable dans « Mes Réservations ») ; après confirmation, si `price < 10.00 €`, modale allégée avec `10,00 € - price`, numéro Wero de Charles (`0664046385`) à copier et consigne d'envoi.
 
 ---
 
 ## 🛠️ Stack Technique (100 % Gratuite)
 
 * **Frontend :** HTML5, CSS3, JavaScript statique (mobile-first).
-* **PWA :** `manifest.json` (`standalone`) + `sw.js` avec chemins relatifs (`./`), cache versionné (`wishsplit-v4`) et icônes `icons/`.
+* **PWA :** `manifest.json` (`standalone`) + `sw.js` avec chemins relatifs (`./`), cache versionné (`wishsplit-v5`) et icônes `icons/`.
 * **Backend :** **Supabase** (PostgreSQL + Storage public `gift-images` + Realtime + RLS/RPC anti-spoiler, uniquement `SUPABASE_ANON_KEY` côté client).
 * **Hébergement :** **GitHub Pages** (HTTPS natif).
 
@@ -25,17 +25,18 @@
 ## 📱 Écrans & Parcours
 
 * **Écran 0 — Accès :** Titre « Le TroubaNoël 2K26 », compte à rebours (`J-XX`), grille des prénoms existants à toucher (`localStorage`).
-* **Onglet 1 — La Liste Commune :** Filtres horizontaux, *Bottom Sheet* d'ajout/édition (`<= 10 €`, photo par lien `https://` ou dépôt de fichier ≤ 5 Mo), bouton d'ajout désactivé dès qu'on a son cadeau, cartes *Pour moi* (statut masqué) ou *Disponible / Réservé*, mises à jour Realtime.
-* **Modale — Surprise Commune avec Charles :** Affichée si `price < 10.00 €` avec le complément dû, QR code, boutons de copie et confirmation `C'est envoyé !`.
-* **Onglet 2 — Mes Réservations :** Cadeaux réservés, lien boutique, case `Acheté`, suivi des compléments Charles et **Total engagé**.
+* **Onglet 1 — La Liste Commune :** Filtres horizontaux, *Bottom Sheet* d'ajout/édition (`<= 10 €`, photo par lien `https://` ou dépôt de fichier ≤ 5 Mo), cartes *Pour moi* (statut masqué) ou *Disponible / Réservé*, bouton « Voir le lien » en pied de carte, mises à jour Realtime.
+* **Modale — Cadeau réservé :** Confirmation sobre avec « Aller sur le site marchand » (si lien valide), « Retour à la liste » et « Voir le complément Charles » si `price < 10.00 €`.
+* **Modale — Surprise commune avec Charles :** Complément exact, numéro Wero à copier, consigne d'envoi, « C'est envoyé » / « Pas encore / Fermer ».
+* **Onglet 2 — Mes Réservations :** Cadeaux réservés, lien boutique, case `Acheté`, rappel discret du complément envoyé ou à faire (réouverture possible), « Libérer la réservation » et **Total engagé**.
 * **Hors-ligne :** bannière « Mode hors-ligne — consultation seule » et blocage des mutations tant que la connexion n'est pas revenue.
 
 ---
 
 ## 🗄️ Modèle de Données (Supabase / PostgreSQL)
 
-* **Tables principales :** `groups` (infos événement + coordonnées de Charles), `members` (participants), `gifts` (`CHECK (price > 0 AND price <= 10.00)`, `UNIQUE (group_id, beneficiary_id)` + colonne générée `topup_amount = 10.00 - price`).
-* **Sécurité & atomicité :** RPC `get_group_gifts` (masquage bénéficiaire), `reserve_gift` (réservation atomique sans doublon), `update_own_gift`, `delete_own_gift` et `set_gift_flags` (mutations `SECURITY DEFINER`, car PostgREST exige `SELECT` pour `UPDATE`/`DELETE`) ; aucun `SELECT` direct sur `gifts` pour `anon`.
+* **Tables principales :** `groups` (infos événement + coordonnées de Charles), `members` (participants), `gifts` (`CHECK (price > 0 AND price <= 10.00)` + colonne générée `topup_amount = 10.00 - price`).
+* **Sécurité & atomicité :** RPC `get_group_gifts` (masquage bénéficiaire), `reserve_gift` (réservation atomique sans doublon ni seconde réservation active du même membre), `update_own_gift`, `delete_own_gift` et `set_gift_flags` (mutations `SECURITY DEFINER`, car PostgREST exige `SELECT` pour `UPDATE`/`DELETE`) ; aucun `SELECT` direct sur `gifts` pour `anon`.
 
 ---
 

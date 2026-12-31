@@ -41,9 +41,11 @@
     }, 0);
   }
 
-  function hasOwnGift(gifts, memberId) {
+  function hasActiveReservation(gifts, memberId) {
     return Boolean(memberId) && Array.isArray(gifts) &&
-      gifts.some(function (g) { return g.beneficiary_id === memberId; });
+      gifts.some(function (g) {
+        return canShowReservation(g, memberId) && g.is_reserved === true && g.reserved_by_id === memberId;
+      });
   }
 
   function el(tag, attrs, children) {
@@ -180,7 +182,7 @@
 
   root.WishSplitUI = {
     MAX_PRICE, parsePrice, formatEuro, safeUrl, daysUntil,
-    canShowReservation, computeTotal, hasOwnGift, el, clear, button, avatar, safeColor,
+    canShowReservation, computeTotal, hasActiveReservation, el, clear, button, avatar, safeColor,
     toast, openSheet, closeOverlay, confirmSheet, copyText
   };
 })(typeof window !== 'undefined' ? window : globalThis);
