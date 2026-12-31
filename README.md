@@ -12,7 +12,7 @@ Liste commune de souhaits pour un cercle d'amis, **vibe-codée** et hébergée g
 
 ## Technique
 
-HTML/CSS/JS statique, Tailwind CDN, **Supabase** (PostgreSQL + RLS/RPC + Storage public `gift-images` + Realtime, seule `SUPABASE_ANON_KEY` côté client), **GitHub Pages**, PWA (`manifest.json`, `sw.js` cache `wishsplit-v22`, chemins relatifs `./`).
+HTML/CSS/JS statique, Tailwind CDN, **Supabase** (PostgreSQL + RLS/RPC + Storage public `gift-images` + Realtime, seule `SUPABASE_ANON_KEY` côté client), **GitHub Pages**, PWA (`manifest.json`, `sw.js` cache `wishsplit-v23`, chemins relatifs `./`).
 
 Anti-spoiler garanti côté base : aucun `SELECT` direct sur `gifts` pour `anon`, `get_group_gifts` masque les 4 champs de réservation du bénéficiaire, et `/rest/v1/` n'est jamais mis en cache par le Service Worker.
 

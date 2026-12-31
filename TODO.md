@@ -60,7 +60,7 @@
   - [x] Générer et référencer les icônes `icon-192.png`, `icon-512.png` et `apple-touch-icon.png` (180x180).
   - [x] Ajouter les balises `<meta name="apple-mobile-web-app-capable" content="yes">` et `<meta name="apple-mobile-web-app-status-bar-style" content="default">` dans `index.html`.
 - [x] **4.2 Service Worker (`sw.js`)**
-  - [x] Mettre en cache l'App Shell (`./`, `./index.html`, `./css/styles.css`, `./js/...`, `./manifest.json`, icônes, CDN) avec un nom de cache versionné (`wishsplit-v22`).
+  - [x] Mettre en cache l'App Shell (`./`, `./index.html`, `./css/styles.css`, `./js/...`, `./manifest.json`, icônes, CDN) avec un nom de cache versionné (`wishsplit-v23`).
   - [x] Stratégie *Network-First with Cache Fallback* pour les ressources statiques et les images publiques `gift-images`. Les réponses `/rest/v1/` (dont `get_group_gifts`) ne sont **jamais** mises en cache : anticiper un changement de profil sur le même appareil exposerait les réservations (invariant anti-spoiler).
   - [x] Afficher la bannière « Mode hors-ligne — consultation seule » si `navigator.onLine === false` et bloquer les mutations tant que la connexion n'est pas revenue.
 

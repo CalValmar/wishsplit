@@ -328,6 +328,11 @@
     const preview = el('img', { alt: 'Aperçu de la photo', class: 'mt-2 hidden h-32 w-full rounded-xl object-cover' });
     let selectedFile = null;
     let objectUrl = null;
+    let submitting = false;
+    const formValue = function (id) {
+      const input = form.querySelector('#' + id);
+      return input ? input.value.trim() : '';
+    };
     function setPreview(url) {
       if (objectUrl) { URL.revokeObjectURL(objectUrl); objectUrl = null; }
       if (url && url.indexOf('blob:') === 0) objectUrl = url;
@@ -381,34 +386,39 @@
 
     form.addEventListener('submit', function (e) {
       e.preventDefault(); // synchrone : sinon le navigateur recharge avant l'INSERT
+      if (submitting) return;
+      submitting = true;
       guard(async function () {
-        error.classList.add('hidden');
-        const title = $('gift-title').value.trim();
-        const price = UI.parsePrice($('gift-price').value);
-        const urlRaw = $('gift-url').value.trim();
-        const imageRaw = imageInput.value.trim();
-        if (!title) { showFormError('Le titre est requis.'); return; }
-        if (price == null) { showFormError('Le prix doit être compris entre 0,01 € et 10,00 €.'); return; }
-        if (urlRaw && !UI.safeUrl(urlRaw)) { showFormError('Le lien marchand doit commencer par http:// ou https://.'); return; }
-        if (!selectedFile && imageRaw && !UI.safeUrl(imageRaw)) {
-          showFormError('L\'URL de la photo doit commencer par http:// ou https://.');
-          return;
-        }
+        try {
+          error.classList.add('hidden');
+          const title = formValue('gift-title');
+          const price = UI.parsePrice(formValue('gift-price'));
+          const urlRaw = formValue('gift-url');
+          const description = formValue('gift-desc') || null;
+          const imageRaw = imageInput.value.trim();
+          if (!title) { showFormError('Le titre est requis.'); return; }
+          if (price == null) { showFormError('Le prix doit être compris entre 0,01 € et 10,00 €.'); return; }
+          if (urlRaw && !UI.safeUrl(urlRaw)) { showFormError('Le lien marchand doit commencer par http:// ou https://.'); return; }
+          if (!selectedFile && imageRaw && !UI.safeUrl(imageRaw)) {
+            showFormError('L\'URL de la photo doit commencer par http:// ou https://.');
+            return;
+          }
 
-        const imageUrl = selectedFile ? check(await api.uploadGiftImage(selectedFile)) : (UI.safeUrl(imageRaw) || null);
-        const payload = {
-          title: title,
-          price: price,
-          product_url: UI.safeUrl(urlRaw) || null,
-          description: $('gift-desc').value.trim() || null,
-          image_url: imageUrl
-        };
-        if (isEdit) check(await api.updateOwnGift(gift.id, state.member.id, payload));
-        else check(await api.addGift(Object.assign({ group_id: state.group.id, beneficiary_id: state.member.id }, payload)));
-        if (objectUrl) URL.revokeObjectURL(objectUrl);
-        UI.closeOverlay();
-        UI.toast(isEdit ? 'Cadeau mis à jour.' : 'Cadeau ajouté !');
-        refreshData();
+          const imageUrl = selectedFile ? check(await api.uploadGiftImage(selectedFile)) : (UI.safeUrl(imageRaw) || null);
+          const payload = {
+            title: title,
+            price: price,
+            product_url: UI.safeUrl(urlRaw) || null,
+            description: description,
+            image_url: imageUrl
+          };
+          if (isEdit) check(await api.updateOwnGift(gift.id, state.member.id, payload));
+          else check(await api.addGift(Object.assign({ group_id: state.group.id, beneficiary_id: state.member.id }, payload)));
+          if (objectUrl) URL.revokeObjectURL(objectUrl);
+          UI.closeOverlay();
+          UI.toast(isEdit ? 'Cadeau mis à jour.' : 'Cadeau ajouté !');
+          refreshData();
+        } finally { submitting = false; }
       })();
     });
 
