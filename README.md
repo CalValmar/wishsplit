@@ -27,4 +27,4 @@ Design : `#F8FAFC` fond, `#880E2D` primaire, `#0B3D2E` validation, `#D4AF37` acc
 
 ## Contributeurs
 
-Projet **vibe-codé** par **Paul (CalValmar)**. Recette mobile : Paul & Lila. Surprise commune : **Charles**. Participants : Paul, Lila, Juliette, Pacome, Pauline, Maxence, Jenny, Tony, Charles, Mila, Léa, Alma, Zoé.
+**Calvalmar** et **Opencode** — projet vibe-codé.
