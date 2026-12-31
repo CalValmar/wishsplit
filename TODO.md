@@ -13,7 +13,7 @@
   - [x] Créer les RPC `SECURITY DEFINER` `update_own_gift`, `delete_own_gift` et `set_gift_flags` pour permettre les modifications sans jamais accorder `SELECT` direct sur `gifts` à `anon`.
 - [x] **1.3 Données de production (en base live)**
   - [x] Groupe unique renommé `Le TroubaNoël 2K26`, `event_date = '2027-01-24'`, complément Charles en **Wero uniquement** (`0664046385` ; Revolut, téléphone séparé, IBAN et QR externe à `null`).
-  - [x] 14 membres insérés (Paul, Lila, Juliette, Pacome, Pauline, Maxence, Jenny, Tony, Charles, Mila, Léa, Alma, Zoé, Théo) et ligne `__test_wishsplit` supprimée. Aucun cadeau de démo en production : la liste part vide.
+  - [x] 13 membres insérés (Paul, Lila, Juliette, Pacome, Pauline, Maxence, Jenny, Tony, Charles, Léa, Alma, Zoé, Théo) et ligne `__test_wishsplit` supprimée. Aucun cadeau de démo en production : la liste part vide.
   - [x] GRANTs `UPDATE ON groups` et `DELETE ON members` pour `service_role` ajoutés à `supabase/schema.sql`.
 - [x] **1.4 Policies Storage** : bucket public `gift-images` (5 Mo, JPEG/PNG/WebP/GIF) + 2 policies `storage.objects` (`gift_images_public_read` en `SELECT`, `gift_images_anon_insert` en `INSERT` pour `anon`) en production.
 
@@ -81,4 +81,4 @@
 
 ## Vérifications automatisées
 - `node --check js/app.js js/supabase.js js/ui.js` et `node tests/smoke.mjs` : OK.
-- Base live (clé anon) : `groups` = `Le TroubaNoël 2K26` / `2027-01-24`, 14 membres (dont Théo), `GET /rest/v1/gifts` refusé, RPC `get_group_gifts` OK, bucket `gift-images` présent.
+- Base live (clé anon) : `groups` = `Le TroubaNoël 2K26` / `2027-01-24`, 13 membres (dont Théo), `GET /rest/v1/gifts` refusé, RPC `get_group_gifts` OK, bucket `gift-images` présent.

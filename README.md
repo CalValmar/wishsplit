@@ -4,7 +4,7 @@ Liste commune de souhaits pour un cercle d'amis, **vibe-codée** et hébergée g
 
 ## Règles & écrans
 
-- **Accès :** clic sur son prénom parmi les 14 membres (aucun code ni mot de passe), mémorisé en `localStorage` ; changement de profil confirmé.
+- **Accès :** clic sur son prénom parmi les 13 membres (aucun code ni mot de passe), mémorisé en `localStorage` ; changement de profil confirmé.
 - **La Liste Commune :** grille compacte à 2 colonnes, filtres, ajout/édition/suppression en *Bottom Sheet* (photo par lien `https://` ou dépôt JPEG/PNG/WebP/GIF ≤ 5 Mo), détail au clic avec « Voir le site marchand » / « Réserver » ou « Modifier » pour ses propres cadeaux.
 - **Réservation :** atomique via RPC, une seule active par membre ; après confirmation, modale Charles avec `10,00 € - price` et copie du numéro Wero.
 - **Mes Réservations :** rappel du complément et libération de la réservation via `⋯`.
