@@ -25,12 +25,12 @@
       }
       Promise.resolve().then(fn).catch(function (err) {
         console.error('WishSplit:', err && err.code, err && err.message, err && err.details, err && err.hint, err);
-        if (err && String(err.message || '').includes('ALREADY_HAS_ACTIVE_RESERVATION')) {
+        const msg = err && err.message ? String(err.message) : String(err);
+        if (msg.includes('MEMBER_ALREADY_HAS_RESERVATION') || msg.includes('ALREADY_HAS_ACTIVE_RESERVATION')) {
           UI.toast('Tu as déjà une réservation active. Libère-la dans « Mes Réservations » avant d\'en prendre une autre.', true);
           return;
         }
         const code = err && err.code ? String(err.code) : '';
-        const msg = err && err.message ? String(err.message) : String(err);
         UI.toast((code + ' ' + msg).trim() || 'Une erreur est survenue.', true);
       });
     };
@@ -190,13 +190,20 @@
   }
 
   function priceBadge(gift) {
-    return el('span', { class: 'rounded-lg bg-amber-50 px-2.5 py-1 text-sm font-extrabold text-crimson', text: UI.formatEuro(gift.price) });
+    return el('span', { class: 'shrink-0 rounded-lg bg-amber-50 px-2.5 py-1 text-sm font-extrabold text-crimson', text: UI.formatEuro(gift.price) });
   }
 
   function giftMedia(gift) {
     const imgUrl = UI.safeUrl(gift.image_url);
     if (!imgUrl) return null;
-    return el('img', { src: imgUrl, alt: '', class: 'mt-3 h-36 w-full rounded-xl object-cover', loading: 'lazy' });
+    return el('img', { src: imgUrl, alt: '', class: 'h-36 w-full rounded-xl object-cover', loading: 'lazy' });
+  }
+
+  function giftTileMedia(gift) {
+    const imgUrl = UI.safeUrl(gift.image_url);
+    if (imgUrl) return el('img', { src: imgUrl, alt: '', class: 'h-28 w-full object-cover', loading: 'lazy' });
+    return el('div', { class: 'flex h-28 w-full items-center justify-center bg-slate-100 text-2xl font-extrabold text-slate-300',
+      text: String(gift.title || '?').trim().charAt(0).toUpperCase() });
   }
 
   function productButton(gift) {
@@ -205,50 +212,72 @@
     return el('a', {
       href: url, target: '_blank', rel: 'noopener noreferrer',
       class: 'tap inline-flex min-h-[44px] items-center justify-center rounded-xl border border-crimson px-3 text-xs font-bold text-crimson no-underline'
-    }, 'Voir le lien');
+    }, 'Voir le site marchand');
   }
 
   function giftCard(gift) {
-    const isOwn = gift.beneficiary_id === state.member.id || gift.is_spoiler_hidden;
-    const card = el('article', { class: 'ws-card' });
-    const member = state.members.find(function (m) { return m.id === gift.beneficiary_id; });
-
-    card.appendChild(el('div', { class: 'flex items-start justify-between gap-2' }, [
-      el('div', { class: 'flex items-center gap-2' }, [
-        UI.avatar(isOwn ? 'Moi' : (gift.beneficiary_name || '?'), isOwn ? '#880E2D' : (member && member.avatar_color), 'h-9 w-9 text-sm'),
-        el('div', {}, [
-          el('p', { class: 'text-xs font-bold text-slate-800', text: isOwn ? 'Pour moi' : 'Pour ' + (gift.beneficiary_name || '?') }),
-          isOwn ? el('p', { class: 'text-[11px] text-slate-400', text: '(Statut masqué)' }) : null
-        ])
+    const isOwn = !UI.canShowReservation(gift, state.member.id);
+    const card = el('button', {
+      type: 'button',
+      class: 'tap ws-card ws-tile flex min-h-[44px] flex-col text-left',
+      onClick: function () { openGiftDetail(gift); }
+    });
+    card.appendChild(giftTileMedia(gift));
+    // Aucune lecture ni rendu des champs de réservation pour ses propres cadeaux.
+    card.appendChild(el('div', { class: 'p-2.5' }, [
+      el('div', { class: 'flex items-center justify-between gap-1.5' }, [
+        priceBadge(gift),
+        isOwn ? null : el('span', {
+          class: 'min-w-0 truncate rounded-md px-1.5 py-0.5 text-[11px] font-bold ' +
+            (gift.is_reserved ? 'bg-amber-50 text-crimson' : 'bg-emerald-50 text-sapin'),
+          text: gift.is_reserved ? 'Réservé' : 'Disponible'
+        })
       ]),
-      priceBadge(gift)
+      el('p', { class: 'mt-1.5 truncate text-xs font-semibold text-slate-700',
+        text: isOwn ? 'Pour moi' : 'Pour ' + (gift.beneficiary_name || '?') })
     ]));
-
-    card.appendChild(el('h3', { class: 'mt-3 text-base font-bold text-slate-900', text: gift.title }));
-    if (gift.description) card.appendChild(el('p', { class: 'mt-1 text-sm text-slate-600', text: gift.description }));
-    const media = giftMedia(gift);
-    if (media) card.appendChild(media);
-    const footer = el('div', { class: 'mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3' });
-    if (isOwn) {
-      // Aucune lecture ni rendu des champs de réservation pour ses propres cadeaux.
-      footer.appendChild(UI.button('Modifier', 'rounded-xl border border-slate-300 px-3 text-xs font-bold text-slate-700',
-        function () { openGiftSheet(gift); }));
-    } else if (gift.is_reserved) {
-      footer.appendChild(el('span', { class: 'text-xs font-bold text-sapin',
-        text: 'Réservé par ' + (gift.reserved_by_name || 'quelqu\'un') + (gift.is_purchased ? ' · Acheté' : '') }));
-      if (gift.reserved_by_id === state.member.id) {
-        footer.appendChild(UI.button('Annuler ma réservation', 'rounded-xl border border-slate-300 px-3 text-xs font-bold text-slate-700',
-          guard(function () { cancelReservation(gift); })));
-      }
-    } else {
-      footer.appendChild(el('span', { class: 'text-xs font-bold text-sapin', text: 'Disponible' }));
-      footer.appendChild(UI.button('Réserver ce cadeau', 'rounded-xl bg-sapin px-3 text-xs font-bold text-white',
-        guard(function () { reserveGift(gift); })));
-    }
-    const link = productButton(gift);
-    if (link) footer.appendChild(link);
-    card.appendChild(footer);
     return card;
+  }
+
+  function openGiftDetail(gift) {
+    const current = state.gifts.find(function (g) { return g.id === gift.id; }) || gift;
+    const isOwn = !UI.canShowReservation(current, state.member.id);
+    const body = [];
+    body.push(giftMedia(current) || giftTileMedia(current));
+    body.push(el('div', { class: 'mt-3 flex items-center justify-between gap-2' }, [
+      el('div', { class: 'min-w-0' }, [
+        el('p', { class: 'text-xs font-semibold text-slate-500', text: isOwn ? 'Pour moi' : 'Pour ' + (current.beneficiary_name || '?') }),
+        el('h3', { class: 'mt-0.5 text-lg font-extrabold text-slate-900', text: current.title })
+      ]),
+      priceBadge(current)
+    ]));
+    if (current.description) body.push(el('p', { class: 'mt-2 text-sm text-slate-600', text: current.description }));
+    if (!isOwn) {
+      body.push(el('p', { class: 'mt-2 text-xs font-bold ' + (current.is_reserved ? 'text-sapin' : 'text-slate-500'),
+        text: current.is_reserved ? 'Réservé par ' + (current.reserved_by_name || 'quelqu\'un') + (current.is_purchased ? ' · Acheté' : '') : 'Disponible' }));
+    }
+    const actions = el('div', { class: 'mt-4 space-y-2' });
+    if (isOwn) {
+      actions.appendChild(UI.button('Modifier', 'w-full rounded-xl bg-crimson text-sm font-bold text-white',
+        function () { openGiftSheet(current); }));
+    } else {
+      if (current.is_reserved) {
+        if (current.reserved_by_id === state.member.id) {
+          actions.appendChild(UI.button('Annuler ma réservation', 'w-full rounded-xl bg-crimson text-sm font-bold text-white',
+            guard(function () { cancelReservation(current); })));
+        }
+      } else {
+        actions.appendChild(UI.button('Réserver ce cadeau', 'w-full rounded-xl bg-sapin text-sm font-bold text-white',
+          guard(function () { reserveGift(current); })));
+      }
+      const link = productButton(current);
+      if (link) {
+        link.className = 'tap flex min-h-[44px] w-full items-center justify-center rounded-xl border border-slate-300 bg-white text-sm font-bold text-slate-700 no-underline';
+        actions.appendChild(link);
+      }
+    }
+    body.push(actions);
+    UI.openSheet({ title: isOwn ? 'Mon cadeau' : 'Détail du cadeau', body: body });
   }
 
   function renderGifts() {
@@ -260,7 +289,7 @@
       return true;
     });
     if (!gifts.length) {
-      host.appendChild(el('p', { class: 'py-8 text-center text-sm text-slate-500', text: 'Aucun cadeau dans cette sélection.' }));
+      host.appendChild(el('p', { class: 'col-span-2 py-8 text-center text-sm text-slate-500', text: 'Aucun cadeau dans cette sélection.' }));
       return;
     }
     gifts.forEach(function (g) { host.appendChild(giftCard(g)); });
@@ -385,6 +414,10 @@
 
   function reserveGift(gift) {
     return guard(async function () {
+      if (!UI.canShowReservation(gift, state.member.id)) {
+        UI.toast('Tu ne peux pas réserver ton propre cadeau.', true);
+        return;
+      }
       if (UI.hasActiveReservation(state.gifts, state.member.id)) {
         UI.toast('Tu as déjà une réservation active. Libère-la dans « Mes Réservations » avant d\'en prendre une autre.', true);
         return;
@@ -423,14 +456,14 @@
   function cancelReservation(gift) {
     return guard(async function () {
       const ok = await UI.confirmSheet({
-        title: 'Annuler la réservation ?',
+        title: 'Libérer la réservation ?',
         message: 'Le cadeau redeviendra disponible pour les autres membres.',
-        confirmLabel: 'Annuler la réservation',
+        confirmLabel: 'Libérer la réservation',
         danger: true
       });
       if (!ok) return;
       check(await api.cancelReservation(gift.id, state.member.id));
-      UI.toast('Réservation annulée.');
+      UI.toast('Réservation libérée.');
       refreshData();
     })();
   }
@@ -441,32 +474,51 @@
     if (!(topup > 0)) return;
     const organizer = group.surprise_organizer_name || 'Charles';
     const wero = group.surprise_wero;
+    const paid = gift.topup_paid === true;
 
     const body = [
-      el('p', { class: 'text-sm text-slate-600', text: organizer + ' prépare une surprise commune pour tout le monde. Envoie-lui le complément via Wero pour compléter ton cadeau.' }),
-      el('div', { class: 'mt-4 rounded-2xl border-2 border-gold bg-amber-50/60 p-4 text-center' }, [
-        el('p', { class: 'text-xs font-semibold uppercase tracking-wide text-slate-600', text: 'Complément à envoyer à ' + organizer }),
-        el('p', { class: 'mt-1 text-3xl font-extrabold text-crimson', text: UI.formatEuro(topup) }),
-        el('p', { class: 'mt-1 text-xs text-slate-600', text: UI.formatEuro(gift.price) + ' + ' + UI.formatEuro(topup) + ' = ' + UI.formatEuro(Number(gift.price) + topup) })
+      el('p', { class: 'text-sm text-slate-600' }, [
+        el('strong', { class: 'font-bold text-slate-800', text: organizer }),
+        ' prépare une surprise commune pour tout le monde. Envoie-lui le complément via ',
+        el('strong', { class: 'font-bold text-slate-800', text: 'Wero' }),
+        ' pour compléter ton cadeau.'
       ])
     ];
+    if (paid) {
+      body.push(el('p', { class: 'mt-3 rounded-xl bg-sapin px-3 py-2 text-center text-xs font-semibold text-white', text: 'Complément déjà envoyé à ' + organizer }));
+    }
+    body.push(el('div', { class: 'mt-4 rounded-2xl border-2 border-gold bg-amber-50/60 p-4 text-center' }, [
+      el('p', { class: 'text-xs font-semibold uppercase tracking-wide text-slate-600', text: (paid ? 'Complément pour ' : 'Complément à envoyer à ') + organizer }),
+      el('p', { class: 'mt-1 text-3xl font-extrabold text-crimson', text: UI.formatEuro(topup) }),
+      el('p', { class: 'mt-1 text-xs text-slate-600', text: UI.formatEuro(gift.price) + ' + ' + UI.formatEuro(topup) + ' = ' + UI.formatEuro(Number(gift.price) + topup) })
+    ]));
     if (wero) {
-      body.push(el('div', { class: 'mt-4 space-y-2' }, [
-        el('p', { class: 'text-xs font-semibold text-slate-600', text: 'Numéro Wero de ' + organizer + ' : ' + wero }),
-        copyButton('Copier le numéro Wero', wero, 'w-full rounded-xl bg-sapin text-sm font-bold text-white'),
-        el('p', { class: 'text-xs text-slate-500', text: 'Ouvre Wero, sélectionne ' + organizer + ' au ' + wero + ' et envoie exactement ' + UI.formatEuro(topup) + '. Puis confirme ci-dessous.' })
+      body.push(el('div', { class: 'mt-4' }, [
+        copyButton('Copier le numéro de Charles', wero, 'w-full rounded-xl bg-sapin text-sm font-bold text-white')
       ]));
     }
 
-    body.push(el('div', { class: 'mt-5 flex gap-2' }, [
-      UI.button('Pas encore / Fermer', 'flex-1 rounded-xl border border-slate-300 bg-white text-sm font-bold text-slate-700', UI.closeOverlay),
-      UI.button('C\'est envoyé', 'flex-1 rounded-xl bg-sapin text-sm font-bold text-white', guard(async function () {
-        check(await api.setTopupPaid(gift.id, state.member.id, true));
-        UI.closeOverlay();
-        UI.toast('Complément marqué comme envoyé.');
-        refreshData();
-      }))
-    ]));
+    if (paid) {
+      body.push(el('div', { class: 'mt-5 flex gap-2' }, [
+        UI.button('Marquer comme non envoyé', 'flex-1 rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-700', guard(async function () {
+          check(await api.setTopupPaid(gift.id, state.member.id, false));
+          UI.closeOverlay();
+          UI.toast('Complément marqué comme non envoyé.');
+          refreshData();
+        })),
+        UI.button('Fermer', 'flex-1 rounded-xl bg-crimson text-sm font-bold text-white', UI.closeOverlay)
+      ]));
+    } else {
+      body.push(el('div', { class: 'mt-5 flex gap-2' }, [
+        UI.button('Pas encore / Fermer', 'flex-1 rounded-xl border border-slate-300 bg-white text-sm font-bold text-slate-700', UI.closeOverlay),
+        UI.button('C\'est envoyé', 'flex-1 rounded-xl bg-sapin text-sm font-bold text-white', guard(async function () {
+          check(await api.setTopupPaid(gift.id, state.member.id, true));
+          UI.closeOverlay();
+          UI.toast('Complément marqué comme envoyé.');
+          refreshData();
+        }))
+      ]));
+    }
 
     UI.openSheet({ title: 'Surprise commune avec ' + organizer, body: body, variant: 'modal' });
   }
@@ -474,22 +526,19 @@
   function copyButton(label, value, className) {
     return UI.button(label, 'w-full ' + className, guard(async function () {
       const ok = await UI.copyText(value);
-      UI.toast(ok ? 'Copié !' : 'Copie impossible : sélectionne la valeur affichée.', !ok);
+      UI.toast(ok ? 'Copié !' : 'Copie impossible.', !ok);
     }));
   }
 
   function renderReservations() {
     const host = $('reservation-list');
-    const totalBox = $('reservation-total');
     UI.clear(host);
-    UI.clear(totalBox);
 
     const reservations = state.gifts.filter(function (g) {
       return UI.canShowReservation(g, state.member.id) && g.reserved_by_id === state.member.id;
     });
     if (!reservations.length) {
       host.appendChild(el('p', { class: 'py-8 text-center text-sm text-slate-500', text: 'Tu n\'as pas encore réservé de cadeau.' }));
-      totalBox.classList.add('hidden');
       return;
     }
 
@@ -497,50 +546,30 @@
       const card = el('article', { class: 'ws-card' });
       card.appendChild(el('div', { class: 'flex items-center justify-between gap-2' }, [
         el('span', { class: 'text-xs font-bold text-slate-600', text: 'Pour ' + (gift.beneficiary_name || '?') }),
-        priceBadge(gift)
+        el('div', { class: 'flex items-center gap-0.5' }, [
+          priceBadge(gift),
+          el('button', {
+            type: 'button',
+            class: 'tap h-11 w-11 min-h-[44px] min-w-[44px] shrink-0 rounded-lg text-lg leading-none text-slate-400 hover:bg-slate-50',
+            'aria-label': 'Options de la réservation',
+            onClick: guard(function () { cancelReservation(gift); })
+          }, '⋯')
+        ])
       ]));
-      card.appendChild(el('h3', { class: 'mt-2 text-base font-bold text-slate-900', text: gift.title }));
-      const link = productButton(gift);
-      if (link) card.appendChild(el('div', { class: 'mt-2' }, link));
-
-      const checkbox = el('input', {
-        type: 'checkbox', class: 'h-5 w-5 accent-[#0B3D2E]',
-        onChange: guard(async function () {
-          check(await api.setPurchased(gift.id, state.member.id, checkbox.checked));
-          UI.toast(checkbox.checked ? 'Marqué comme acheté !' : 'Remis à réserver.');
-          refreshData();
-        })
-      });
-      checkbox.checked = Boolean(gift.is_purchased);
-      card.appendChild(el('label', { class: 'tap mt-3 flex items-center gap-2 rounded-xl border border-slate-200 px-3 text-sm font-bold text-sapin' }, [
-        checkbox, 'Acheté'
-      ]));
+      card.appendChild(el('h3', { class: 'mt-1 text-base font-bold text-slate-900', text: gift.title }));
 
       const topup = Number(gift.topup_amount);
-      if (topup > 0) {
+      if (topup > 0 && Number(gift.price) < UI.MAX_PRICE) {
         const organizer = state.group.surprise_organizer_name || 'Charles';
-        const status = gift.topup_paid ? 'Complément envoyé' : 'À envoyer';
         card.appendChild(el('div', { class: 'mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-amber-50 px-3 py-2' }, [
-          el('div', {}, [
-            el('p', { class: 'text-xs font-bold text-slate-800', text: 'Complément ' + organizer + ' : ' + UI.formatEuro(topup) }),
-            el('p', { class: 'text-[11px] font-semibold ' + (gift.topup_paid ? 'text-sapin' : 'text-crimson'), text: status })
-          ]),
-          gift.topup_paid ? null : UI.button('Voir le complément', 'rounded-xl bg-crimson px-3 text-xs font-bold text-white', function () {
-            openCharlesModal(gift);
-          })
+          el('p', { class: 'text-xs font-bold text-slate-800', text: 'Complément ' + organizer + ' : ' + UI.formatEuro(topup) }),
+          UI.button(gift.topup_paid === true ? 'Complément envoyé' : 'Voir le complément',
+            gift.topup_paid === true ? 'rounded-xl bg-sapin px-3 text-xs font-semibold text-white' : 'rounded-xl bg-crimson px-3 text-xs font-bold text-white',
+            function () { openCharlesModal(gift); })
         ]));
       }
-      card.appendChild(el('div', { class: 'mt-3 flex justify-end' },
-        UI.button('Libérer la réservation', 'rounded-xl border border-slate-300 px-3 text-xs font-bold text-slate-700',
-          guard(function () { cancelReservation(gift); }))));
       host.appendChild(card);
     });
-
-    const total = UI.computeTotal(reservations);
-    totalBox.classList.remove('hidden');
-    totalBox.appendChild(el('p', { class: 'text-xs font-bold uppercase tracking-wide text-slate-500', text: 'Total engagé' }));
-    totalBox.appendChild(el('p', { class: 'mt-1 text-2xl font-extrabold text-sapin', text: UI.formatEuro(total) }));
-    totalBox.appendChild(el('p', { class: 'mt-1 text-xs text-slate-500', text: reservations.length + ' × ' + UI.formatEuro(UI.MAX_PRICE) }));
   }
 
   // Initialisation

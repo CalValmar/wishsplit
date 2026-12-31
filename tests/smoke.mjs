@@ -25,6 +25,8 @@ assert.match(UI.formatEuro(3.5), /3,50/);
 const own = { beneficiary_id: 'A', is_spoiler_hidden: true, is_reserved: true, topup_paid: true };
 const other = { beneficiary_id: 'B', is_spoiler_hidden: false, is_reserved: true };
 assert.equal(UI.canShowReservation(own, 'A'), false);
+assert.equal(UI.canShowReservation({ beneficiary_id: 'A', is_spoiler_hidden: true, is_reserved: false }, 'A'), false);
+assert.equal(UI.canShowReservation({ beneficiary_id: 'B', is_spoiler_hidden: true, is_reserved: false }, 'A'), false);
 assert.equal(UI.canShowReservation(other, 'A'), true);
 
 // Total engagé = somme(prix + complément) = N × 10,00 €

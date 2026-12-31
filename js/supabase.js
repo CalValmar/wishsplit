@@ -50,12 +50,6 @@
         p_is_reserved: false, p_is_purchased: false, p_topup_paid: false
       });
     },
-    setPurchased(giftId, memberId, isPurchased) {
-      return client.rpc('set_gift_flags', {
-        p_gift_id: giftId, p_member_id: memberId,
-        p_is_reserved: null, p_is_purchased: isPurchased, p_topup_paid: null
-      });
-    },
     setTopupPaid(giftId, memberId, topupPaid) {
       return client.rpc('set_gift_flags', {
         p_gift_id: giftId, p_member_id: memberId,

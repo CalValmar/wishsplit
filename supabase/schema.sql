@@ -171,11 +171,12 @@ DECLARE
   v_gift public.gifts%ROWTYPE;
 BEGIN
   -- Sérialise les réservations d'un même membre, même sur deux cadeaux différents.
-  PERFORM 1 FROM public.members WHERE id = p_member_id FOR UPDATE;
+  -- Alias obligatoires : les colonnes de sortie (id…) sont aussi des variables PL/pgSQL.
+  PERFORM 1 FROM public.members m WHERE m.id = p_member_id FOR UPDATE;
 
-  SELECT * INTO v_gift
-  FROM public.gifts
-  WHERE public.gifts.id = p_gift_id
+  SELECT g.* INTO v_gift
+  FROM public.gifts g
+  WHERE g.id = p_gift_id
   FOR UPDATE;
 
   IF NOT FOUND THEN
@@ -191,25 +192,25 @@ BEGIN
   END IF;
 
   IF EXISTS (
-    SELECT 1 FROM public.gifts
-    WHERE group_id = v_gift.group_id
-      AND reserved_by_id = p_member_id
-      AND is_reserved = true
+    SELECT 1 FROM public.gifts g2
+    WHERE g2.group_id = v_gift.group_id
+      AND g2.reserved_by_id = p_member_id
+      AND g2.is_reserved = true
   ) THEN
-    RAISE EXCEPTION 'ALREADY_HAS_ACTIVE_RESERVATION';
+    RAISE EXCEPTION 'MEMBER_ALREADY_HAS_RESERVATION';
   END IF;
 
-  UPDATE public.gifts
+  UPDATE public.gifts g
   SET
     is_reserved = true,
     reserved_by_id = p_member_id
-  WHERE public.gifts.id = p_gift_id
+  WHERE g.id = p_gift_id
   RETURNING
-    public.gifts.id,
-    public.gifts.price,
-    public.gifts.topup_amount,
-    public.gifts.is_reserved,
-    public.gifts.reserved_by_id
+    g.id,
+    g.price,
+    g.topup_amount,
+    g.is_reserved,
+    g.reserved_by_id
   INTO id, price, topup_amount, is_reserved, reserved_by_id;
 
   RETURN NEXT;

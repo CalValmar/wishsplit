@@ -43,8 +43,15 @@
       <p id="access-error" class="mt-4 hidden rounded-xl bg-red-50 px-3 py-2 text-sm text-red-800" role="alert"></p>
 
       <div id="access-members-block" class="mt-6 hidden">
-        <h2 class="text-sm font-bold uppercase tracking-wide text-slate-500">Qui es-tu ?</h2>
-        <p class="mt-1 text-xs text-slate-500">Touche ton prénom pour entrer. Aucun mot de passe.</p>
+        <div class="rounded-2xl border border-slate-200 bg-white px-3.5 py-3 text-xs leading-relaxed text-slate-600">
+          <p class="font-semibold text-slate-700">Petit rappel avant de cliquer sur ton prénom :</p>
+          <ul class="mt-1.5 list-disc space-y-1.5 pl-4">
+            <li>Tu ne réserves qu'un seul cadeau (celui de ton tirage Secret Santa).</li>
+            <li>Toutes les envies doivent être à moins de 10 € (ou 10 € pile).</li>
+            <li>Le cadeau coûte moins de 10 € ? Tu gardes ton budget de 10 € et tu envoies la différence à Charles pour sa surprise commune.</li>
+          </ul>
+        </div>
+        <h2 class="mt-4 text-sm font-bold uppercase tracking-wide text-slate-500">Qui es-tu ?</h2>
         <div id="access-members" class="mt-3 grid grid-cols-3 gap-2"></div>
       </div>
     </section>
@@ -69,16 +76,15 @@
       <div id="tab-list" class="px-4 pb-28 pt-4">
         <button id="btn-add-gift" type="button"
           class="tap min-h-[48px] w-full rounded-2xl bg-crimson px-4 text-sm font-bold text-white shadow">
-          + Ajouter mon cadeau (10 € max)
+          + Ajouter un cadeau (10 € max)
         </button>
         <div id="gift-filters" class="no-scrollbar -mx-4 mt-4 flex gap-2 overflow-x-auto px-4 pb-1"></div>
-        <div id="gift-list" class="mt-3 space-y-3"></div>
+        <div id="gift-list" class="mt-3 grid grid-cols-2 gap-3"></div>
       </div>
 
       <!-- Onglet 2 : Mes Réservations -->
       <div id="tab-reservations" class="hidden px-4 pb-28 pt-4">
         <div id="reservation-list" class="space-y-3"></div>
-        <div id="reservation-total" class="hidden mt-5 rounded-2xl border-2 border-gold bg-white p-4 text-center"></div>
       </div>
 
       <nav class="fixed bottom-0 left-1/2 z-20 flex w-full max-w-lg -translate-x-1/2 border-t border-slate-200 bg-white pb-[env(safe-area-inset-bottom)]"

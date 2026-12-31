@@ -15,15 +15,15 @@ Ce fichier définit le contexte technique, les invariants métier et les convent
 ## 2. Invariants Métier Critiques (NE JAMAIS VIOLER)
 1. **Règle Anti-Spoiler Absolue :**
    * Un utilisateur connecté (`currentUser.id`) ne doit **jamais** voir les champs `is_reserved`, `reserved_by_id`, `is_purchased` ou `topup_paid` pour les lignes `gifts` où `beneficiary_id === currentUser.id`.
-   * Cette protection doit exister **à la fois** dans les requêtes/vues/RPC Supabase (pour empêcher toute fuite dans l'onglet Network du navigateur) **et** dans le rendu UI.
-2. **Plafond Strict à 10,00 € (ajouts illimités) :**
-   * Aucun cadeau ne peut avoir `price <= 0` ou `price > 10.00`. Valider côté formulaire HTML/JS **et** conserver la contrainte SQL `CHECK (price > 0 AND price <= 10.00)`. Chacun peut ajouter autant de cadeaux qu'il veut.
+   * Cette protection doit exister **à la fois** dans les requêtes/vues/RPC Supabase (pour empêcher toute fuite dans l'onglet Network du navigateur) **et** dans le rendu UI (`UI.canShowReservation` comme source unique, aucun « Disponible » ni bouton « Réserver » sur ses propres cadeaux, blocage JS dans `reserveGift` en plus de `CANNOT_RESERVE_OWN_GIFT`).
+2. **Plafond Strict à 10,00 € par Cadeau (ajouts illimités) :**
+   * Aucun cadeau ne peut avoir `price <= 0` ou `price > 10.00` (`CHECK (price > 0 AND price <= 10.00)` + validation formulaire). Aucune limite sur la somme des cadeaux d'un même bénéficiaire.
 3. **Complément Surprise Charles :**
    * Tout cadeau réservé dont `price < 10.00` génère un complément `10.00 - price`. Après la modale de confirmation de réservation, une modale allégée propose le montant exact, le numéro Wero de Charles (`surprise_wero`, bouton copier) et la consigne d'envoi ; « C'est envoyé » met `topup_paid = true`, « Pas encore / Fermer » le laisse à `false`.
 4. **Accès Sans Code, Mot de Passe ni PIN :**
    * Une seule liste pour le cercle d'amis (« Le TroubaNoël 2K26 ») : ni code d'invitation, ni création de membre côté client. L'identification se fait uniquement par clic sur un prénom existant + persistance dans `localStorage` (`wishsplit_member_id`).
 5. **Une Seule Réservation Active par Personne :**
-   * Dans le groupe, un membre ne peut détenir qu'une seule ligne `gifts` avec `is_reserved = true AND reserved_by_id = p_member_id`. Bloquer côté UI et dans la RPC `reserve_gift` (verrouillage de la ligne `members` + `ALREADY_HAS_ACTIVE_RESERVATION`), en invitant à libérer la réservation actuelle dans « Mes Réservations ».
+   * Dans le groupe, un membre ne peut détenir qu'une seule ligne `gifts` avec `is_reserved = true AND reserved_by_id = p_member_id`. Bloquer côté UI et dans la RPC `reserve_gift` (verrouillage de la ligne `members` + `MEMBER_ALREADY_HAS_RESERVATION`, alias de tables obligatoires pour éviter `42702`), en invitant à libérer la réservation actuelle dans « Mes Réservations ».
 
 ---
 
