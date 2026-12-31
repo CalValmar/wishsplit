@@ -6,7 +6,7 @@
 
 ## ✨ Concept & Règles Métier
 
-* **Accès sans friction (sans code, mot de passe ni PIN) :**Une seule liste pour le groupe, sélection du prénom parmi les 13 membres existants mémorisée en `localStorage`, et confirmation légère lors d'un changement de profil pour éviter les clics accidentels.
+* **Accès sans friction (sans code, mot de passe ni PIN) :** Une seule liste pour le groupe, sélection du prénom parmi les 13 membres existants mémorisée en `localStorage`, et confirmation légère lors d'un changement de profil pour éviter les clics accidentels.
 * **Liste commune unique & plafond de 10,00 € par cadeau :** Chaque membre publie autant de cadeaux qu'il souhaite dans un flux commun, chacun avec `0 < price <= 10.00` (aucune limite sur la somme de ses cadeaux).
 * **Anti-spoiler garanti côté base :** Un bénéficiaire ne voit jamais si ses propres cadeaux sont réservés, par qui, ni si le complément a été payé (protection assurée côté SQL/RLS/RPC et dans l'UI ; les réponses `/rest/v1/` ne sont pas mises en cache par le Service Worker).
 * **Une seule réservation active & Pop-up Charles :** Réservation bloquée aux doublons et à toute seconde réservation active du même membre (libérable dans « Mes Réservations ») ; après confirmation, si `price < 10.00 €`, modale allégée avec `10,00 € - price`, numéro Wero de Charles (`0664046385`) à copier et consigne d'envoi.
