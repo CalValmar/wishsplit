@@ -162,6 +162,7 @@
       btn.classList.toggle('text-crimson', active);
       btn.classList.toggle('text-slate-400', !active);
     });
+    window.scrollTo(0, 0);
     render();
   }
 
